@@ -22,19 +22,7 @@ It makes project initialization faster and more consistent, so you can focus on 
 
 ## Features
 
-### Implemented
-
-- [x] Rust-based CLI.
-- [x] Project initialization through the `new` command.
-- [x] React TypeScript project generation using Vite.
-- [x] NestJS backend generation using Nest CLI.
-- [x] Custom project name and output directory.
-- [x] React template selected by default.
-- [x] Centralized project creation through `TypeOfProject`, `CreateProject` and `ProjectFactory`.
-- [x] Automatic injection of helper npm scripts into generated projects.
-- [x] Removal of unnecessary default files and directories from React and NestJS templates.
-- [x] Human-readable absolute paths in command logs.
-- [x] Safe handling of already existing project directories and missing template files.
+- Project scaffolding from scratch through the `new` command.
 
 ## Supported Templates
 
@@ -146,13 +134,7 @@ The specified output directory should already exist.
 
 ## Tech Stack
 
-| Technology | Purpose |
-|---|---|
-| Rust | Core application |
-| Clap | CLI argument parsing |
-| Serde JSON | JSON configuration manipulation |
-| Vite | React project generation |
-| Nest CLI | NestJS project generation |
+![Tech Stack](https://skillicons.dev/icons?i=rust,typescript,nodejs,vite,nestjs,git,bash)
 
 ---
 
