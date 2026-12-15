@@ -1,8 +1,7 @@
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use super::flags::new_flags::NewTemplates;
-
+use super::flags::new_flags::TypeOfProject;
 
 #[derive(Parser)]
 pub struct Cli {
@@ -19,6 +18,6 @@ pub enum Commands {
         path: Option<PathBuf>,
 
         #[arg(long)]
-        template: Option<NewTemplates>,
-    }
+        template: Option<TypeOfProject>,
+    },
 }

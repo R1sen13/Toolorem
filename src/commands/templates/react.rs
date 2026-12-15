@@ -1,13 +1,15 @@
-use std::process::{Command, ExitStatus};
-use std::path::PathBuf;
+use super::{ProjectBuilder, ensure_success};
 use crate::logs;
+use std::path::Path;
+use std::process::{Command, ExitStatus};
 
 pub struct ReactBuilder;
 
-pub fn generate_react(name: &str, base_path: PathBuf) -> Result<ExitStatus, std::io::Error> {
+pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::io::Error> {
     logs::debug("Starting React initialiser");
-    //TODO make Linux accessibility
-    Command::new("npm.cmd")
+    let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+
+    Command::new(npm)
         .args([
             "create",
             "vite@latest",
@@ -19,13 +21,13 @@ pub fn generate_react(name: &str, base_path: PathBuf) -> Result<ExitStatus, std:
             "--no-eslint",
             "--immediate", //TODO Remove this flag and make manual startup
         ])
-        .current_dir(&base_path)
+        .current_dir(base_path)
         .status()
 }
 
-pub fn add_scripts(package_path: PathBuf) -> Result<(), std::io::Error> {
+pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
     logs::debug("Starting addition of scripts\nScritps:");
-    let content = std::fs::read_to_string(&package_path)?;
+    let content = std::fs::read_to_string(package_path)?;
 
     let mut package: serde_json::Value = serde_json::from_str(&content)?;
 
@@ -65,15 +67,23 @@ pub fn add_scripts(package_path: PathBuf) -> Result<(), std::io::Error> {
 
     let formatted = serde_json::to_string_pretty(&package)?;
 
-    std::fs::write(&package_path, formatted)?;
+    std::fs::write(package_path, formatted)?;
     logs::debug("Package.json written");
 
     Ok(())
 }
 
 impl ProjectBuilder for ReactBuilder {
-    fn build(&self, name: &str, base_path: PathBuf, package_path: PathBuf) -> Result<ExitStatus, std::io::Error> {
-        generate_react(name, base_path);
+    fn build(
+        &self,
+        name: &str,
+        base_path: &Path,
+        package_path: &Path,
+    ) -> Result<(), std::io::Error> {
+        let status = generate_react(name, base_path)?;
+        ensure_success(name, status)?;
         add_scripts(package_path)?;
+
+        Ok(())
     }
 }

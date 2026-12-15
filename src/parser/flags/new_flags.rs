@@ -1,7 +1,7 @@
 use clap::ValueEnum;
 
 #[derive(Debug, Clone, ValueEnum)]
-pub enum NewTemplates {
+pub enum TypeOfProject {
     React,
     NestJs,
 }
