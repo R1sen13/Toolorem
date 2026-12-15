@@ -5,6 +5,16 @@ use std::process::{Command, ExitStatus};
 
 pub struct ReactBuilder;
 
+const UNNECESSARY_FILES: [&str; 7] = [
+    "public/icons.svg",
+    "public/vite.svg",
+    "src/assets/react.svg",
+    "src/App.css",
+    "src/App.jsx",
+    "src/App.tsx",
+    "README.md",
+];
+
 pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::io::Error> {
     logs::debug("Starting React initialiser");
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
@@ -16,10 +26,9 @@ pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::i
             name,
             "--",
             "--template",
-            "react",
+            "react-ts",
             "--no-interactive",
             "--no-eslint",
-            "--immediate", //TODO Remove this flag and make manual startup
         ])
         .current_dir(base_path)
         .status()
@@ -73,6 +82,24 @@ pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
     Ok(())
 }
 
+pub fn remove_files(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::debug("Removing unnecessary files");
+
+    for file in UNNECESSARY_FILES {
+        let path = project_path.join(file);
+
+        match std::fs::remove_file(&path) {
+            Ok(()) => logs::debug(&format!("Removed {}", path.display())),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                logs::debug(&format!("Skipped missing file {}", path.display()))
+            }
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(())
+}
+
 impl ProjectBuilder for ReactBuilder {
     fn build(
         &self,
@@ -83,6 +110,14 @@ impl ProjectBuilder for ReactBuilder {
         let status = generate_react(name, base_path)?;
         ensure_success(name, status)?;
         add_scripts(package_path)?;
+
+        let project_path = package_path.parent().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "Could not resolve generated project directory",
+            )
+        })?;
+        remove_files(project_path)?;
 
         Ok(())
     }
