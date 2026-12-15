@@ -7,12 +7,16 @@ pub struct ReactBuilder;
 
 const UNNECESSARY_FILES: [&str; 7] = [
     "public/icons.svg",
-    "public/vite.svg",
+    "src/assets/vite.svg",
+    "src/assets/hero.svg",
     "src/assets/react.svg",
     "src/App.css",
-    "src/App.jsx",
     "src/App.tsx",
     "README.md",
+];
+
+const UNNECESSARY_DIRS: [&str; 1] = [
+    "src/assets"
 ];
 
 pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::io::Error> {
@@ -35,7 +39,7 @@ pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::i
 }
 
 pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
-    logs::debug("Starting addition of scripts\nScritps:");
+    logs::log("Starting addition of scripts\nScritps:");
     let content = std::fs::read_to_string(package_path)?;
 
     let mut package: serde_json::Value = serde_json::from_str(&content)?;
@@ -83,16 +87,33 @@ pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
 }
 
 pub fn remove_files(project_path: &Path) -> Result<(), std::io::Error> {
-    logs::debug("Removing unnecessary files");
+    logs::log("Removing unnecessary files");
 
     for file in UNNECESSARY_FILES {
         let path = project_path.join(file);
 
         match std::fs::remove_file(&path) {
-            Ok(()) => logs::debug(&format!("Removed {}", path.display())),
+            Ok(()) => logs::debug(&format!("Removed file {}", path.display())),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 logs::debug(&format!("Skipped missing file {}", path.display()))
             }
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(())
+}
+
+pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Removing directories");
+
+    for dir in UNNECESSARY_DIRS {
+        let path = project_path.join(dir);
+        match std::fs::remove_dir_all(&path) {
+            Ok(()) => logs::debug(&format!("Removed directory {}", path.display())),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                logs::debug(&format!("Skipped missing directory {}", path.display()))
+            },
             Err(error) => return Err(error),
         }
     }
@@ -117,8 +138,9 @@ impl ProjectBuilder for ReactBuilder {
                 "Could not resolve generated project directory",
             )
         })?;
-        remove_files(project_path)?;
 
+        remove_files(project_path)?;
+        remove_directories(project_path)?;
         Ok(())
     }
 }
