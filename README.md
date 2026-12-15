@@ -1,75 +1,158 @@
-# toolorem
+# Toolorem
 
-CLI-инструмент для быстрого создания frontend- и backend-проектов с базовой настройкой из коробки.
+> Scaffold your next project, not the setup.
 
-## Возможности
+A Rust-powered CLI that simplifies frontend and backend project initialization through a single interface.
 
-| Возможность | Использование | Результат |
-| --- | --- | --- |
-| Создание проекта | `toolorem new <name>` | Создаёт проект с выбранным шаблоном |
-| React-приложение | `--template react` | Запускает `npm create vite@latest` с React-шаблоном |
-| Backend на NestJS | `--template nest-js` | Запускает `npx @nestjs/cli new` с npm и без инициализации отдельного Git-репозитория |
-| Выбор директории | `--path <path>` | Создаёт проект внутри указанной директории |
-| Шаблон по умолчанию | без `--template` | Использует React |
-| Настройка npm-скриптов | автоматически | Добавляет `lint:fix`, `format:fix`, `check` и `fix`; NestJS также получает `lint` и `format` |
-| Защита существующей директории | автоматически | Не перезаписывает проект, если директория уже существует |
+Toolorem eliminates repetitive setup tasks by providing framework templates and reusable development configurations.
 
-## Требования
+![Rust](https://img.shields.io/badge/Built%20with-Rust-orange?logo=rust&logoColor=white)
+![CLI](https://img.shields.io/badge/Type-CLI-blue)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
 
-- Rust и Cargo;
-- Node.js и npm;
-- команды `npm` и `npx` в `PATH`.
+---
 
-## Запуск
+## Overview
 
-Собрать CLI:
+Starting a new project often involves repeating the same initialization steps: selecting a framework, configuring scripts, preparing development tools and organizing the initial project structure.
+
+**Toolorem** simplifies this process through a unified command-line interface for creating frontend and backend applications.
+
+It makes project initialization faster and more consistent, so you can focus on development instead of repetitive configuration.
+
+## Features
+
+### Implemented
+
+- [x] Rust-based CLI.
+- [x] Project initialization through the `new` command.
+- [x] React project generation using Vite.
+- [x] NestJS backend generation using Nest CLI.
+- [x] Custom project name.
+- [x] Optional project output directory.
+- [x] React template selected by default.
+- [x] Helper npm script injection into generated React and NestJS projects.
+- [x] Centralized project creation through `TypeOfProject`, `CreateProject` and `ProjectFactory`.
+- [x] Safe handling of an already existing project directory.
+
+## Supported Templates
+
+| Category | Generator | Template | Status |
+|---|---|---|---|
+| Frontend | Vite | React (JavaScript) | Available |
+| Backend | Nest CLI | NestJS | Available |
+
+## Getting Started
+
+### Requirements
+
+Before using Toolorem, make sure you have:
+
+- [Rust](https://www.rust-lang.org/tools/install) and Cargo.
+- [Node.js](https://nodejs.org/) and npm.
+- `npm` and `npx` available in your `PATH`.
+- Internet connection for downloading framework generators and templates.
+
+The CLI selects the correct command launcher for the current operating system: `npm.cmd`/`npx.cmd` on Windows and `npm`/`npx` on Unix-like systems.
+
+### Build from source
+
+Clone the repository:
+
+```bash
+git clone https://github.com/R1sen13/Toolorem.git
+cd Toolorem
+```
+
+Build the project:
 
 ```bash
 cargo build --release
 ```
 
-Создать React-приложение в текущей директории:
+Check available commands:
 
 ```bash
-cargo run -- new admin --template react
+cargo run -- --help
 ```
 
-Создать NestJS backend в директории `./projects`:
+## Usage
+
+Toolorem currently provides the `new` command.
 
 ```bash
-cargo run -- new api --template nest-js --path ./projects
+cargo run -- new <PROJECT_NAME> [OPTIONS]
 ```
 
-Посмотреть доступные аргументы:
+### Available options
+
+| Option | Description | Default |
+|---|---|---|
+| `--template` | Framework template to generate: `react` or `nest-js` | `react` |
+| `--path` | Existing directory where the project will be created | Current directory |
+
+### Examples
+
+**Create a React application**
 
 ```bash
-cargo run -- new --help
+cargo run -- new my-frontend --template react
 ```
 
-## Синтаксис команды
-
-```text
-toolorem new <name> [--path <path>] [--template <react|nest-js>]
-```
-
-После запуска команда:
-
-1. Проверяет, что директория проекта ещё не существует.
-2. Выбирает генератор по типу проекта.
-3. Запускает официальный генератор React или NestJS.
-4. Проверяет результат выполнения генератора.
-5. Обновляет `package.json` скриптами для проверки и форматирования.
-
-## Архитектура
-
-- `TypeOfProject` — единый enum типов проектов, используемый CLI и фабрикой.
-- `CreateProject` — общий контракт создания проекта.
-- `ProjectFactory` — выбирает нужный билдер по `TypeOfProject`.
-- `ReactBuilder` и `NestBuilder` — запускают генератор и настраивают `package.json`.
-
-## Проверка проекта
+**Create a NestJS application**
 
 ```bash
-cargo check
-cargo test
+cargo run -- new my-backend --template nest-js
 ```
+
+**Specify a custom output directory**
+
+```bash
+cargo run -- new my-app --template react --path C:\projects
+```
+
+**Use default settings**
+
+```bash
+cargo run -- new my-app
+```
+
+If no template is specified, React is used by default.
+
+The specified output directory should already exist.
+
+## Current Implementation Notes
+
+- React projects are generated using the Vite React JavaScript template.
+- NestJS projects are generated using the Nest CLI with npm as the package manager.
+- The NestJS generator skips Git initialization.
+- React projects receive `lint:fix`, `format:fix`, `check` and `fix` scripts.
+- NestJS projects receive `lint`, `lint:fix`, `format`, `format:fix`, `check` and `fix` scripts.
+- The CLI checks the generator exit status before updating `package.json`.
+- The CLI does not install the external linting and formatting tools referenced by the generated scripts.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Rust | Core application |
+| Clap | CLI argument parsing |
+| Serde JSON | JSON configuration manipulation |
+| Vite | React project generation |
+| Nest CLI | NestJS project generation |
+
+---
+
+## Feedback & Issues
+
+Have an idea, found a bug or want to suggest a new template?
+
+Feel free to open an issue:
+
+[GitHub Issues](https://github.com/R1sen13/Toolorem/issues)
+
+---
+
+<p align="center">
+  <i>Less setup. More building.</i>
+</p>
