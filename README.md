@@ -28,7 +28,7 @@ It makes project initialization faster and more consistent, so you can focus on 
 
 | Category | Generator | Template | Status |
 |---|---|---|---|
-| Frontend | Vite | React (JavaScript) | Available |
+| Frontend | Vite | React (TypeScript) | Available |
 | Backend | Nest CLI | NestJS | Available |
 
 ## Getting Started
@@ -120,7 +120,7 @@ The specified output directory should already exist.
 
 ## Current Implementation Notes
 
-- React projects are generated using the Vite React JavaScript template.
+- React projects are generated using the Vite React TypeScript template.
 - NestJS projects are generated using the Nest CLI with npm as the package manager.
 - The NestJS generator skips Git initialization.
 - React projects receive `lint:fix`, `format:fix`, `check` and `fix` scripts.
