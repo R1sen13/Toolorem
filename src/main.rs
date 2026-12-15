@@ -1,6 +1,7 @@
 mod parser;
 mod commands;
 mod logs;
+mod helpers;
 
 use parser::{Cli, Commands};
 use clap::Parser;

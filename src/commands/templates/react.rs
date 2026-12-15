@@ -1,5 +1,6 @@
 use super::{ProjectBuilder, ensure_success};
 use crate::logs;
+use crate::helpers::absolute_path::to_display;
 use std::path::Path;
 use std::process::{Command, ExitStatus};
 
@@ -93,9 +94,9 @@ pub fn remove_files(project_path: &Path) -> Result<(), std::io::Error> {
         let path = project_path.join(file);
 
         match std::fs::remove_file(&path) {
-            Ok(()) => logs::debug(&format!("Removed file '{}'", path.display())),
+            Ok(()) => logs::debug(&format!("Removed file '{:?}'", to_display(&path))),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                logs::debug(&format!("Skipped missing file '{}'", path.display()))
+                logs::debug(&format!("Skipped missing file '{}'", to_display(&path)))
             }
             Err(error) => return Err(error),
         }
@@ -111,9 +112,11 @@ pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
     for dir in UNNECESSARY_DIRS {
         let path = project_path.join(dir);
         match std::fs::remove_dir_all(&path) {
-            Ok(()) => logs::debug(&format!("Removed directory '{}'", path.display())),
+            Ok(()) => {
+                logs::debug(&format!("Removed directory '{}'", to_display(&path)));
+            },
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                logs::debug(&format!("Skipped missing directory '{}'", path.display()))
+                logs::debug(&format!("Skipped missing directory '{}'", to_display(&path)));
             }
             Err(error) => return Err(error),
         }
