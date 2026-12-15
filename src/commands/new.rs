@@ -9,7 +9,7 @@ pub fn execute(
     path: Option<PathBuf>,
     template: Option<TypeOfProject>,
 ) -> Result<(), std::io::Error> {
-    let base_path = path.unwrap_or_else(|| PathBuf::from("."));
+    let base_path = std::fs::canonicalize(path.unwrap_or_else(|| PathBuf::from(".")))?;
     let project_path = base_path.join(&name);
     let project_template = template.unwrap_or(TypeOfProject::React);
     logs::log(&format!(
@@ -31,7 +31,7 @@ pub fn execute(
 
     logs::log(&format!(
         "Project has been created in '{}'",
-        std::fs::canonicalize(&project_path)?.display()
+        project_path.display()
     ));
 
     Ok(())
