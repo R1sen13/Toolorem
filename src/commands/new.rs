@@ -31,7 +31,7 @@ pub fn execute(
 
     logs::log(&format!(
         "Project has been created in '{}'",
-        project_path.display()
+        std::fs::canonicalize(&project_path)?.display()
     ));
 
     Ok(())
