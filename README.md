@@ -59,7 +59,7 @@ Build and install Toolorem into Cargo's binary directory:
 cargo install --path . --locked
 ```
 
-After installation, the `toolorem` command is available globally, just like `git`:
+After installation, the `toolorem` command is available globally:
 
 ```bash
 toolorem --help
@@ -134,7 +134,13 @@ The specified output directory should already exist.
 
 ## Tech Stack
 
-![Tech Stack](https://skillicons.dev/icons?i=rust,typescript,nodejs,vite,nestjs,git,bash)
+### Made with:
+
+![Tech Stack](https://skillicons.dev/icons?i=rust,git,bash)
+
+### Also mentioned:
+
+![Mentioned](https://skillicons.dev/icons?i=typescript,nodejs,vite,nestjs)
 
 ---
 
