@@ -44,7 +44,7 @@ Before using Toolorem, make sure you have:
 
 The CLI selects the correct command launcher for the current operating system: `npm.cmd`/`npx.cmd` on Windows and `npm`/`npx` on Unix-like systems.
 
-### Build from source
+### Build and install
 
 Clone the repository:
 
@@ -53,16 +53,24 @@ git clone https://github.com/R1sen13/Toolorem.git
 cd Toolorem
 ```
 
-Build the project:
+Build and install Toolorem into Cargo's binary directory:
 
 ```bash
-cargo build --release
+cargo install --path . --locked
 ```
 
-Check available commands:
+After installation, the `toolorem` command is available globally, just like `git`:
 
 ```bash
-cargo run -- --help
+toolorem --help
+```
+
+On Windows Cargo installs the executable into `%USERPROFILE%\.cargo\bin`. On Unix-like systems it uses `~/.cargo/bin`. This directory must be available in `PATH`.
+
+To remove the installed CLI:
+
+```bash
+cargo uninstall toolorem
 ```
 
 ## Usage
@@ -70,7 +78,7 @@ cargo run -- --help
 Toolorem currently provides the `new` command.
 
 ```bash
-cargo run -- new <PROJECT_NAME> [OPTIONS]
+toolorem new <PROJECT_NAME> [OPTIONS]
 ```
 
 ### Available options
@@ -85,25 +93,25 @@ cargo run -- new <PROJECT_NAME> [OPTIONS]
 **Create a React application**
 
 ```bash
-cargo run -- new my-frontend --template react
+toolorem new my-frontend --template react
 ```
 
 **Create a NestJS application**
 
 ```bash
-cargo run -- new my-backend --template nest-js
+toolorem new my-backend --template nest-js
 ```
 
 **Specify a custom output directory**
 
 ```bash
-cargo run -- new my-app --template react --path C:\projects
+toolorem new my-app --template react --path C:\projects
 ```
 
 **Use default settings**
 
 ```bash
-cargo run -- new my-app
+toolorem new my-app
 ```
 
 If no template is specified, React is used by default.
