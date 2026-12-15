@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use crate::commands::templates::{CreateProject, ProjectFactory};
 use crate::logs;
 use crate::parser::flags::new_flags::TypeOfProject;
+use crate::helpers::absolute_path::to_display;
 
 pub fn execute(
     name: String,
@@ -16,13 +17,13 @@ pub fn execute(
         "Starting the creation of {:?} project\nName of project: {}\nPath of the project: {}",
         project_template,
         String::from(&name),
-        project_path.display()
+        to_display(&project_path)
     ));
 
     if project_path.exists() {
         logs::warn(&format!(
             "The current path '{}' already exists",
-            project_path.display()
+            to_display(&project_path)
         ));
         return Ok(());
     }
@@ -31,7 +32,7 @@ pub fn execute(
 
     logs::log(&format!(
         "Project has been created in '{}'",
-        project_path.display()
+        to_display(&project_path)
     ));
 
     Ok(())
