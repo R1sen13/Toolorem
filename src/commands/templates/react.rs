@@ -39,7 +39,8 @@ pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::i
 }
 
 pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
-    logs::log("Starting addition of scripts\nScritps:");
+    logs::log("Starting addition of scripts");
+    logs::debug("Scripts:");
     let content = std::fs::read_to_string(package_path)?;
 
     let mut package: serde_json::Value = serde_json::from_str(&content)?;
