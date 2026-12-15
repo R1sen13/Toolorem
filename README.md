@@ -22,7 +22,19 @@ It makes project initialization faster and more consistent, so you can focus on 
 
 ## Features
 
-...
+### Implemented
+
+- [x] Rust-based CLI.
+- [x] Project initialization through the `new` command.
+- [x] React TypeScript project generation using Vite.
+- [x] NestJS backend generation using Nest CLI.
+- [x] Custom project name and output directory.
+- [x] React template selected by default.
+- [x] Centralized project creation through `TypeOfProject`, `CreateProject` and `ProjectFactory`.
+- [x] Automatic injection of helper npm scripts into generated projects.
+- [x] Removal of unnecessary default files and directories from React and NestJS templates.
+- [x] Human-readable absolute paths in command logs.
+- [x] Safe handling of already existing project directories and missing template files.
 
 ## Supported Templates
 
@@ -125,8 +137,12 @@ The specified output directory should already exist.
 - The NestJS generator skips Git initialization.
 - React projects receive `lint:fix`, `format:fix`, `check` and `fix` scripts.
 - NestJS projects receive `lint`, `lint:fix`, `format`, `format:fix`, `check` and `fix` scripts.
+- React projects are cleaned from default Vite assets, styles and `README.md`.
+- NestJS projects are cleaned from default tests, test configuration and `README.md`.
+- Generated project paths are normalized to absolute paths, while the Windows verbatim path prefix is hidden in logs.
 - The CLI checks the generator exit status before updating `package.json`.
 - The CLI does not install the external linting and formatting tools referenced by the generated scripts.
+- The directory passed through `--path` must already exist.
 
 ## Tech Stack
 
