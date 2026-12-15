@@ -22,18 +22,7 @@ It makes project initialization faster and more consistent, so you can focus on 
 
 ## Features
 
-### Implemented
-
-- [x] Rust-based CLI.
-- [x] Project initialization through the `new` command.
-- [x] React project generation using Vite.
-- [x] NestJS backend generation using Nest CLI.
-- [x] Custom project name.
-- [x] Optional project output directory.
-- [x] React template selected by default.
-- [x] Helper npm script injection into generated React and NestJS projects.
-- [x] Centralized project creation through `TypeOfProject`, `CreateProject` and `ProjectFactory`.
-- [x] Safe handling of an already existing project directory.
+...
 
 ## Supported Templates
 
