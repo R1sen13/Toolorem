@@ -1,12 +1,22 @@
 use super::{ProjectBuilder, ensure_success};
 use crate::logs;
+use crate::helpers::absolute_path::to_display;
 use std::path::Path;
 use std::process::{Command, ExitStatus};
 
 pub struct NestBuilder;
 
+const UNNECESSARY_FILES: [&str; 4] = [
+    "src/app.controller.spec.ts",
+    "test/app.e2e-spec.ts",
+    "test/jest-e2e.json",
+    "README.md",
+];
+
+const UNNECESSARY_DIRS: [&str; 1] = ["test"];
+
 pub fn generate_nest(name: &str, base_path: &Path) -> Result<ExitStatus, std::io::Error> {
-    logs::debug("Starting NestJs initialiser");
+    logs::log("Starting NestJs initialiser");
     let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
 
     Command::new(npx)
@@ -23,7 +33,8 @@ pub fn generate_nest(name: &str, base_path: &Path) -> Result<ExitStatus, std::io
 }
 
 pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
-    logs::debug("Starting addition of scripts\nScritps:");
+    logs::log("Starting addition of scripts");
+    logs::debug("Scripts:");
     let content = std::fs::read_to_string(package_path)?;
 
     let mut package: serde_json::Value = serde_json::from_str(&content)?;
@@ -82,6 +93,46 @@ pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
     Ok(())
 }
 
+pub fn remove_files(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Removing files");
+    let project_path = std::fs::canonicalize(project_path)?;
+
+    for file in UNNECESSARY_FILES {
+        let path = project_path.join(file);
+
+        match std::fs::remove_file(&path) {
+            Ok(()) => {
+                logs::debug(&format!("Removed file {}", to_display(&path)));
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                logs::debug(&format!("Skipped missing file '{}'", to_display(&path)));
+            },
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(())
+}
+
+pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Removing directories");
+    let project_path = std::fs::canonicalize(project_path)?;
+
+    for dir in UNNECESSARY_DIRS {
+        let path = project_path.join(dir);
+
+        match std::fs::remove_dir_all(&path) {
+            Ok(()) => logs::debug(&format!("Removed directory {}", to_display(&path))),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                logs::debug(&format!("Skipped directory '{}'", to_display(&path)));
+            },
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(())
+}
+
 impl ProjectBuilder for NestBuilder {
     fn build(
         &self,
@@ -92,6 +143,16 @@ impl ProjectBuilder for NestBuilder {
         let status = generate_nest(name, base_path)?;
         ensure_success(name, status)?;
         add_scripts(package_path)?;
+
+        let project_path = package_path.parent().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "Could not resolve generated project directory",
+            )
+        })?;
+
+        remove_files(project_path)?;
+        remove_directories(project_path)?;
 
         Ok(())
     }
