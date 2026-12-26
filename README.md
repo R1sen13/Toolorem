@@ -123,14 +123,18 @@ The specified output directory should already exist.
 - React projects are generated using the Vite React TypeScript template.
 - NestJS projects are generated using the Nest CLI with npm as the package manager.
 - The NestJS generator skips Git initialization.
-- React projects receive `lint:fix`, `format:fix`, `check` and `fix` scripts.
+- React projects receive `lint`, `format`, `lint:fix`, `format:fix`, `check` and `fix` scripts.
 - NestJS projects receive `lint`, `lint:fix`, `format`, `format:fix`, `check` and `fix` scripts.
+- React projects install Prettier as an exact `devDependency` and receive `.prettierrc` and `.prettierignore` configuration files.
+- NestJS projects receive `.prettierrc` and `.prettierignore` configuration files; the NestJS template provides its formatting and linting dependencies.
+- React and NestJS projects are initialized with Husky and a `pre-commit` hook that runs `npm run check`.
 - React projects are cleaned from default Vite assets, styles and `README.md`.
 - NestJS projects are cleaned from default tests, test configuration and `README.md`.
 - Generated project paths are normalized to absolute paths, while the Windows verbatim path prefix is hidden in logs.
-- The CLI checks the generator exit status before updating `package.json`.
-- The CLI does not install the external linting and formatting tools referenced by the generated scripts.
+- The CLI checks the exit status of the framework generators and setup commands.
+- React scripts reference Oxlint, but Toolorem currently does not install Oxlint automatically.
 - The directory passed through `--path` must already exist.
+- GitHub Actions runs `cargo check --locked`, `cargo test --locked` and `cargo fmt --all -- --check` for pushes and pull requests targeting `main` or `develop`.
 
 ## Tech Stack
 
