@@ -1,4 +1,4 @@
-use super::{ProjectBuilder, ensure_success};
+use super::{ProjectBuilder};
 use crate::logs;
 use crate::helpers::absolute_path::to_display;
 use crate::helpers::ensure_command_success::ensure_command_success;
@@ -210,8 +210,7 @@ impl ProjectBuilder for NestBuilder {
         base_path: &Path,
         package_path: &Path,
     ) -> Result<(), std::io::Error> {
-        let status = generate_nest(name, base_path)?;
-        ensure_success(name, status)?;
+        generate_nest(name, base_path)?;
         add_scripts(package_path)?;
 
         let project_path = package_path.parent().ok_or_else(|| {

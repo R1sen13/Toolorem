@@ -1,5 +1,5 @@
 use std::fs;
-use super::{ProjectBuilder, ensure_success};
+use super::{ProjectBuilder};
 use crate::logs;
 use crate::helpers::absolute_path::to_display;
 use std::path::Path;
@@ -228,8 +228,7 @@ impl ProjectBuilder for ReactBuilder {
         base_path: &Path,
         package_path: &Path,
     ) -> Result<(), std::io::Error> {
-        let status = generate_react(name, base_path)?;
-        ensure_success(name, status)?;
+        generate_react(name, base_path)?;
         add_scripts(package_path)?;
 
         let project_path = package_path.parent().ok_or_else(|| {

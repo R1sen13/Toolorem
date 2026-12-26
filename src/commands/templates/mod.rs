@@ -2,7 +2,6 @@ pub mod nest;
 pub mod react;
 
 use std::path::Path;
-use std::process::ExitStatus;
 
 use crate::parser::flags::new_flags::TypeOfProject;
 
@@ -44,15 +43,4 @@ impl CreateProject for ProjectFactory {
             TypeOfProject::NestJs => NestBuilder.build(name, base_path, &package_path),
         }
     }
-}
-
-pub fn ensure_success(name: &str, status: ExitStatus) -> Result<(), std::io::Error> {
-    if status.success() {
-        return Ok(());
-    }
-
-    crate::logs::error(&format!("Project {name} was not initialised!"));
-    Err(std::io::Error::other(
-        "Node package manager could not run the command",
-    ))
 }
