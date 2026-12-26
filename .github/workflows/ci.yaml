@@ -7,8 +7,8 @@ on:
     branches: [develop, main]
 
 jobs:
-  rust:
-    name: Rust Checks
+  check:
+    name: Rust Check
     runs-on: ubuntu-latest
 
     steps:
@@ -21,8 +21,36 @@ jobs:
       - name: Check
         run: cargo check --locked
 
+  test:
+    name: Rust Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install rust
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Test
         run: cargo test --locked
 
+    needs:
+      - check
+
+  format:
+    name: Rust Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install rust
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Format
         run: cargo fmt --all -- --check
+
+    needs:
+      - test
