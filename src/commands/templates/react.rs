@@ -142,6 +142,12 @@ pub fn install_prettier(project_path: &Path) -> Result<(), std::io::Error> {
         .current_dir(project_path)
         .status()?;
 
+    let prettier_path = project_path.join(".prettierrc");
+    let prettier_ignore_path = project_path.join(".prettierignore");
+
+    fs::write(&prettier_path, "{\n\t\"semi\": true,\n\t\"singleQuote\": true,\n\t\"trailingComma\": \"all\",\n\t\"printWidth\": 100\n}")?;
+    fs::write(&prettier_ignore_path, "node_modules\ndist\npublic\n*.svg")?;
+
     Ok(())
 }
 
