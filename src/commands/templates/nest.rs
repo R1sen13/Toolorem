@@ -3,6 +3,8 @@ use crate::logs;
 use crate::helpers::absolute_path::to_display;
 use std::path::Path;
 use std::process::{Command, ExitStatus};
+use std::fs;
+use std::path::PathBuf;
 
 pub struct NestBuilder;
 
@@ -133,6 +135,55 @@ pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
     Ok(())
 }
 
+pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Starting husky initialization");
+
+    let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+    let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
+
+    Command::new(npm)
+        .args([
+            "install",
+            "--save-dev",
+            "husky"
+        ])
+        .current_dir(&project_path)
+        .status()?;
+
+    Command::new(npx)
+        .args([
+            "husky",
+            "init"
+        ])
+        .current_dir(&project_path)
+        .status()?;
+
+    let husky_config_path = PathBuf::from(project_path)
+        .join(".husky")
+        .join("pre-commit");
+
+    if husky_config_path.exists() {
+        fs::write(&husky_config_path, "npm run check")?;
+        logs::log("Husky initialization complete");
+    }
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            format!("Husky was not initialized correctly in path: {}", to_display(&husky_config_path))
+        ))
+    }
+
+    Command::new(npm)
+        .args([
+            "run",
+            "prepare"
+        ])
+        .current_dir(&project_path)
+        .status()?;
+
+    Ok(())
+}
+
 impl ProjectBuilder for NestBuilder {
     fn build(
         &self,
@@ -153,6 +204,8 @@ impl ProjectBuilder for NestBuilder {
 
         remove_files(project_path)?;
         remove_directories(project_path)?;
+
+        install_husky(project_path)?;
 
         Ok(())
     }
