@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
 use crate::commands::templates::{CreateProject, ProjectFactory};
+use crate::helpers::absolute_path::to_display;
 use crate::logs;
 use crate::parser::flags::new_flags::TypeOfProject;
-use crate::helpers::absolute_path::to_display;
 
 pub fn execute(
     name: String,

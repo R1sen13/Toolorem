@@ -1,11 +1,11 @@
-use super::{ProjectBuilder};
-use crate::logs;
+use super::ProjectBuilder;
 use crate::helpers::absolute_path::to_display;
 use crate::helpers::ensure_command_success::ensure_command_success;
-use std::path::Path;
-use std::process::{Command, ExitStatus};
+use crate::logs;
 use std::fs;
+use std::path::Path;
 use std::path::PathBuf;
+use std::process::{Command, ExitStatus};
 
 pub struct NestBuilder;
 
@@ -34,7 +34,13 @@ pub fn generate_nest(name: &str, base_path: &Path) -> Result<ExitStatus, std::io
         .current_dir(base_path)
         .status()?;
 
-    ensure_command_success(&status, String::from(format!("npx @nestjs/cli new {} --package-manager npm --skip-git", name)))?;
+    ensure_command_success(
+        &status,
+        String::from(format!(
+            "npx @nestjs/cli new {} --package-manager npm --skip-git",
+            name
+        )),
+    )?;
     Ok(status)
 }
 
@@ -109,10 +115,10 @@ pub fn remove_files(project_path: &Path) -> Result<(), std::io::Error> {
         match std::fs::remove_file(&path) {
             Ok(()) => {
                 logs::debug(&format!("Removed file {}", to_display(&path)));
-            },
+            }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 logs::debug(&format!("Skipped missing file '{}'", to_display(&path)));
-            },
+            }
             Err(error) => return Err(error),
         }
     }
@@ -131,7 +137,7 @@ pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
             Ok(()) => logs::debug(&format!("Removed directory {}", to_display(&path))),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 logs::debug(&format!("Skipped directory '{}'", to_display(&path)));
-            },
+            }
             Err(error) => return Err(error),
         }
     }
@@ -145,7 +151,10 @@ pub fn prettier_cfg(project_path: &Path) -> Result<(), std::io::Error> {
     let prettier_path = project_path.join(".prettierrc");
     let prettier_ignore_path = project_path.join(".prettierignore");
 
-    fs::write(&prettier_path, "{\n\t\"semi\": true,\n\t\"singleQuote\": true,\n\t\"trailingComma\": \"all\",\n\t\"printWidth\": 100\n}")?;
+    fs::write(
+        &prettier_path,
+        "{\n\t\"semi\": true,\n\t\"singleQuote\": true,\n\t\"trailingComma\": \"all\",\n\t\"printWidth\": 100\n}",
+    )?;
     fs::write(&prettier_ignore_path, "node_modules\ndist\n.env\n.env.*\n")?;
 
     Ok(())
@@ -158,20 +167,13 @@ pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
     let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
 
     let mut status = Command::new(npm)
-        .args([
-            "install",
-            "--save-dev",
-            "husky"
-        ])
+        .args(["install", "--save-dev", "husky"])
         .current_dir(&project_path)
         .status()?;
     ensure_command_success(&status, String::from("npm install --save-dev husky"))?;
 
     status = Command::new(npx)
-        .args([
-            "husky",
-            "init"
-        ])
+        .args(["husky", "init"])
         .current_dir(&project_path)
         .status()?;
     ensure_command_success(&status, String::from("npx husky init"))?;
@@ -183,19 +185,18 @@ pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
     if husky_config_path.exists() {
         fs::write(&husky_config_path, "npm run check")?;
         logs::log("Husky initialization complete");
-    }
-    else {
+    } else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            format!("Husky was not initialized correctly in path: {}", to_display(&husky_config_path))
-        ))
+            format!(
+                "Husky was not initialized correctly in path: {}",
+                to_display(&husky_config_path)
+            ),
+        ));
     }
 
     status = Command::new(npm)
-        .args([
-            "run",
-            "prepare"
-        ])
+        .args(["run", "prepare"])
         .current_dir(&project_path)
         .status()?;
     ensure_command_success(&status, String::from("npm run prepare"))?;
