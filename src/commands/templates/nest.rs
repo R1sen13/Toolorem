@@ -135,6 +135,18 @@ pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
     Ok(())
 }
 
+pub fn prettier_cfg(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Prettier initialization");
+
+    let prettier_path = project_path.join(".prettierrc");
+    let prettier_ignore_path = project_path.join(".prettierignore");
+
+    fs::write(&prettier_path, "{\n\t\"semi\": true,\n\t\"singleQuote\": true,\n\t\"trailingComma\": \"all\",\n\t\"printWidth\": 100\n}")?;
+    fs::write(&prettier_ignore_path, "node_modules\ndist\n.env\n.env.*\n")?;
+
+    Ok(())
+}
+
 pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
     logs::log("Starting husky initialization");
 
@@ -205,6 +217,7 @@ impl ProjectBuilder for NestBuilder {
         remove_files(project_path)?;
         remove_directories(project_path)?;
 
+        prettier_cfg(project_path)?;
         install_husky(project_path)?;
 
         Ok(())
