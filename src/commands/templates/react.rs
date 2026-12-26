@@ -5,6 +5,7 @@ use crate::helpers::absolute_path::to_display;
 use std::path::Path;
 use std::process::{Command, ExitStatus};
 use std::path::PathBuf;
+use crate::helpers::ensure_command_success::ensure_command_success;
 
 pub struct ReactBuilder;
 
@@ -24,7 +25,7 @@ pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::i
     logs::log("Starting React initialiser");
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
 
-    Command::new(npm)
+    let status = Command::new(npm)
         .args([
             "create",
             "vite@latest",
@@ -36,7 +37,10 @@ pub fn generate_react(name: &str, base_path: &Path) -> Result<ExitStatus, std::i
             "--no-eslint",
         ])
         .current_dir(base_path)
-        .status()
+        .status()?;
+
+    ensure_command_success(&status, String::from(format!("npm create vite@latest {} -- --template react-ts --no-interactive --no-eslint", name)))?;
+    Ok(status)
 }
 
 pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
@@ -144,7 +148,7 @@ pub fn install_prettier(project_path: &Path) -> Result<(), std::io::Error> {
 
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
 
-    Command::new(npm)
+    let status = Command::new(npm)
         .args([
             "install",
             "--save-dev",
@@ -153,6 +157,8 @@ pub fn install_prettier(project_path: &Path) -> Result<(), std::io::Error> {
         ])
         .current_dir(project_path)
         .status()?;
+
+    ensure_command_success(&status, String::from(format!("npm install --save-dev --save-exact prettier")))?;
 
     let prettier_path = project_path.join(".prettierrc");
     let prettier_ignore_path = project_path.join(".prettierignore");
@@ -169,7 +175,7 @@ pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
     let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
 
-    Command::new(npm)
+    let mut status = Command::new(npm)
         .args([
             "install",
             "--save-dev",
@@ -177,14 +183,16 @@ pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
         ])
         .current_dir(&project_path)
         .status()?;
+    ensure_command_success(&status, String::from("npm install --save-dev husky"))?;
 
-    Command::new(npx)
+    status = Command::new(npx)
         .args([
             "husky",
             "init"
         ])
         .current_dir(&project_path)
         .status()?;
+    ensure_command_success(&status, String::from("npx husky init"))?;
 
     let husky_config_path = PathBuf::from(project_path)
         .join(".husky")
@@ -201,13 +209,14 @@ pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
             ))
     }
 
-    Command::new(npm)
+    status = Command::new(npm)
         .args([
             "run",
             "prepare"
         ])
         .current_dir(&project_path)
         .status()?;
+    ensure_command_success(&status, String::from("npm run prepare"))?;
 
     Ok(())
 }
