@@ -249,3 +249,58 @@ impl ProjectBuilder for ReactBuilder {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn create_temp_package() -> (std::path::PathBuf, std::path::PathBuf) {
+        let suffix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+
+        let directory = std::env::temp_dir().join(format!("toolorem-test-{suffix}"));
+
+        std::fs::create_dir_all(&directory).unwrap();
+
+        let package_path = directory.join("package.json");
+
+        std::fs::write(
+            &package_path,
+            r#"{
+                "scripts": {
+                    "dev": "vite"
+                }
+            }"#,
+        )
+        .unwrap();
+
+        (directory, package_path)
+    }
+
+    #[test]
+    fn adds_react_scripts_to_package_json() {
+        let (directory, package_path) = create_temp_package();
+
+        add_scripts(&package_path).unwrap();
+
+        let content = std::fs::read_to_string(&package_path).unwrap();
+        let package: serde_json::Value = serde_json::from_str(&content).unwrap();
+
+        assert_eq!(package["scripts"]["lint"].as_str(), Some("oxlint"));
+
+        assert_eq!(
+            package["scripts"]["format"].as_str(),
+            Some("prettier --check .")
+        );
+
+        assert_eq!(
+            package["scripts"]["check"].as_str(),
+            Some("npm run lint && npm run format")
+        );
+
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+}

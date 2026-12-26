@@ -230,3 +230,39 @@ impl ProjectBuilder for NestBuilder {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn creates_prettier_configuration() {
+        let suffix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+
+        let directory = std::env::temp_dir().join(format!("toolorem-prettier-test-{suffix}"));
+
+        std::fs::create_dir_all(&directory).unwrap();
+
+        prettier_cfg(&directory).unwrap();
+
+        let config_path = directory.join(".prettierrc");
+        let ignore_path = directory.join(".prettierignore");
+
+        assert!(config_path.exists());
+        assert!(ignore_path.exists());
+
+        let config = std::fs::read_to_string(config_path).unwrap();
+        let ignore = std::fs::read_to_string(ignore_path).unwrap();
+
+        assert!(config.contains("\"singleQuote\": true"));
+        assert!(config.contains("\"printWidth\": 100"));
+        assert!(ignore.contains(".env"));
+        assert!(ignore.contains("dist"));
+
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+}
