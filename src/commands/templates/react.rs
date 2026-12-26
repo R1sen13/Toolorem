@@ -56,6 +56,18 @@ pub fn add_scripts(package_path: &Path) -> Result<(), std::io::Error> {
             )
         })?;
 
+    logs::debug("Added 'lint'");
+    scripts.insert(
+        "lint".to_string(),
+        serde_json::Value::String("oxlint".to_string()),
+    );
+
+    logs::debug("Added 'format'");
+    scripts.insert(
+        "format".to_string(),
+        serde_json::Value::String("prettier --check .".to_string()),
+    );
+
     logs::debug("Added 'lint:fix'");
     scripts.insert(
         "lint:fix".to_string(),
