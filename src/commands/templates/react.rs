@@ -127,6 +127,24 @@ pub fn remove_directories(project_path: &Path) -> Result<(), std::io::Error> {
     Ok(())
 }
 
+pub fn install_prettier(project_path: &Path) -> Result<(), std::io::Error> {
+    logs::log("Installing prettier");
+
+    let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+
+    Command::new(npm)
+        .args([
+            "install",
+            "--save-dev",
+            "--save-exact",
+            "prettier",
+        ])
+        .current_dir(project_path)
+        .status()?;
+
+    Ok(())
+}
+
 pub fn install_husky(project_path: &Path) -> Result<(), std::io::Error> {
     logs::log("Starting husky initialization");
 
@@ -197,6 +215,7 @@ impl ProjectBuilder for ReactBuilder {
         remove_files(project_path)?;
         remove_directories(project_path)?;
 
+        install_prettier(&project_path)?;
         install_husky(project_path)?;
 
         Ok(())
